@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reduced 1.5.3 script fixture; no archive is installed by the test. -->
+<update version="3">
+	<targetVersion>1.5.3-251201-1837</targetVersion>
+	<platform>win32</platform>
+	<dependencies>
+		<file>updater.exe</file>
+	</dependencies>
+	<packages>
+		<package>
+			<name>doomseeker-core</name>
+			<size>4224569</size>
+			<hash>a380953e4310c37106ba88754554b0b982903048</hash>
+		</package>
+	</packages>
+	<install>
+		<file>
+			<name>doomseeker.exe</name>
+			<size>4206606</size>
+			<permissions>0777</permissions>
+			<hash>d286b1afbbb27866b679f125273204f8ec5a851e</hash>
+			<package>doomseeker-core</package>
+			<is-main-binary>true</is-main-binary>
+		</file>
+	</install>
+	<run-after-install>doomseeker.exe</run-after-install>
+</update>

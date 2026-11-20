@@ -84,6 +84,10 @@ add_policy_factory_test(individual_restrictions
 
 add_unit_test(strings LIBRARIES doomseeker_core)
 add_unit_test(templatedpathresolver LIBRARIES doomseeker_core)
+add_unit_test(updatecompatibility
+	LIBRARIES doomseeker_core
+	SOURCES _testdata/updatecompatibility/resources.qrc
+)
 add_unit_test(utf8splitter LIBRARIES doomseeker_core)
 
 add_subdirectory(ini)
