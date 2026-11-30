@@ -257,6 +257,7 @@ void Idgames::setPage(const QString &url)
 void Idgames::setUserAgent(const QString &userAgent)
 {
 	d->userAgent = userAgent;
+	d->idgamesClient->setUserAgent(userAgent);
 }
 
 void Idgames::startNetworkQuery(const QUrl &url)

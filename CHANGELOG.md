@@ -40,6 +40,7 @@ download URLs (`+sv_shufflemaplist` and `+sv_downloadsites`), instead of
 unrecognized `+shufflemaplist` and `+sv_website`.
 - Wadseeker: would fail to install files from archives if system temporary
 directory was on a different filesystem than the destination.
+- Wadseeker: send the `Wadseeker/<version>` User-Agent on `/idgames` API searches.
 
 ## [1.5.3]
 ### Fixed
