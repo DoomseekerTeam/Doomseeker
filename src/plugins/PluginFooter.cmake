@@ -51,6 +51,9 @@ if (NOT DONT_INSTALL) # if install
 			install(FILES ${QM_FILES} DESTINATION share/doomseeker/translations COMPONENT ${PLUGIN_NAME})
 		endif ()
 	elseif(WIN32)
+		if(Qt_PACKAGE STREQUAL "Qt6" AND CMAKE_HOST_WIN32)
+			set_property(GLOBAL APPEND PROPERTY DOOMSEEKER_WINDOWS_QT6_ENGINE_TARGETS ${PLUGIN_NAME})
+		endif()
 		install(TARGETS ${PLUGIN_NAME}
 			RUNTIME DESTINATION engines
 			LIBRARY DESTINATION engines

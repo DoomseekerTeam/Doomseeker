@@ -125,9 +125,10 @@ endif ()
 
 qtx_add_translation(QM_FILES ${TRANSLATIONS_FILES})
 
-if (WIN32 AND ${Qt_PACKAGE}Widgets_FOUND)
-	# Copy Qt5 translations that need to be redistributed with the .exe.
-	# WARNING: This should always be defined after qt5_add_translation.
+if(WIN32 AND NOT (CMAKE_HOST_WIN32 AND Qt_PACKAGE STREQUAL "Qt6"))
+	# For Qt 5 Windows builds, append the Qt catalogs to QM_FILES after
+	# collecting Doomseeker's own catalogs. Qt 6 Windows installs deploy
+	# the Qt catalogs with windeployqt instead.
 	execute_process(COMMAND ${QMAKE_EXEC} -query QT_INSTALL_TRANSLATIONS
 		OUTPUT_VARIABLE QT_TRANSLATIONS_DIR
 		OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -273,57 +274,63 @@ if(WIN32)
 			LINK_FLAGS_MINSIZEREL "-Wl,-subsystem,windows")
 	endif()
 
-	# OpenSSL
-	set(OPENSSL_LIBEAY32_DLL "" CACHE FILEPATH "Path to libeay32.dll v.1.0.2.1")
-	set(OPENSSL_SSLEAY32_DLL "" CACHE FILEPATH "Path to ssleay32.dll v.1.0.2.1")
-	install(FILES ${OPENSSL_LIBEAY32_DLL} ${OPENSSL_SSLEAY32_DLL}
-		${CMAKE_SOURCE_DIR}/media/cacerts.pem
-		DESTINATION . COMPONENT doomseeker)
+	if(NOT Qt_PACKAGE STREQUAL "Qt6")
+		set(OPENSSL_LIBEAY32_DLL "" CACHE FILEPATH "Path to libeay32.dll v.1.0.2.1")
+		set(OPENSSL_SSLEAY32_DLL "" CACHE FILEPATH "Path to ssleay32.dll v.1.0.2.1")
+		install(FILES ${OPENSSL_LIBEAY32_DLL} ${OPENSSL_SSLEAY32_DLL}
+			DESTINATION . COMPONENT doomseeker)
+		# Supplement the extra trust store (meant for Windows XP) in the legacy Qt 5 package.
+		install(FILES ${CMAKE_SOURCE_DIR}/media/cacerts.pem DESTINATION . COMPONENT doomseeker)
+	endif()
 
 	# Install program DIRECTLY to directory specified by
 	# ${CMAKE_INSTALL_PREFIX}. If ${CMAKE_INSTALL_PREFIX} is set to something
 	# stupid like "C:\Program Files\" (this is the CMake's default, BTW)
 	# then program.exe will be dumped to "C:\Program Files\program.exe"
 	install(TARGETS doomseeker RUNTIME DESTINATION . COMPONENT doomseeker)
-	# Install Qt libraries.
-	foreach(qtlib ${QT_LIBRARIES})
-		get_target_property(qtlib_location ${qtlib} LOCATION)
-		install(FILES ${qtlib_location} DESTINATION . COMPONENT doomseeker)
-	endforeach()
-	# plugins
-	execute_process(COMMAND ${QMAKE_EXEC} -query QT_INSTALL_PLUGINS
-		OUTPUT_VARIABLE QT_PLUGINS_DIR
-		OUTPUT_STRIP_TRAILING_WHITESPACE)
-	install(FILES ${QT_PLUGINS_DIR}/audio/qtaudio_windows.dll DESTINATION audio COMPONENT doomseeker)
-	install(FILES ${QT_PLUGINS_DIR}/platforms/qwindows.dll DESTINATION platforms COMPONENT doomseeker)
-	# Media
 	install_all_slot_styles()
-	# ICU (the 26.6 Megabyte bastard)
-	#
-	# Installation of ICU is optional. If you don't have ICU
-	# files, it's possible that your Qt installation doesn't
-	# need them. That's very good as ICU files weight about 30
-	# Megabytes and Doomseeker makes no use of them.
-	execute_process(COMMAND ${QMAKE_EXEC} -query QT_INSTALL_LIBEXECS
-		OUTPUT_VARIABLE QT_LIBEXECS_DIR
-		OUTPUT_STRIP_TRAILING_WHITESPACE)
-	install(FILES
-		${QT_LIBEXECS_DIR}/icuin53.dll
-		${QT_LIBEXECS_DIR}/icuuc53.dll
-		${QT_LIBEXECS_DIR}/icudt53.dll
-		DESTINATION . COMPONENT doomseeker OPTIONAL)
+
+	# The top-level install script deploys Qt 6 libraries and plugins.
+	if(NOT Qt_PACKAGE STREQUAL "Qt6")
+		# Install Qt libraries.
+		foreach(qtlib ${QT_LIBRARIES})
+			get_target_property(qtlib_location ${qtlib} LOCATION)
+			install(FILES ${qtlib_location} DESTINATION . COMPONENT doomseeker)
+		endforeach()
+		# plugins
+		execute_process(COMMAND ${QMAKE_EXEC} -query QT_INSTALL_PLUGINS
+			OUTPUT_VARIABLE QT_PLUGINS_DIR
+			OUTPUT_STRIP_TRAILING_WHITESPACE)
+		install(FILES ${QT_PLUGINS_DIR}/audio/qtaudio_windows.dll DESTINATION audio COMPONENT doomseeker)
+		install(FILES ${QT_PLUGINS_DIR}/platforms/qwindows.dll DESTINATION platforms COMPONENT doomseeker)
+		# ICU (the 26.6 Megabyte bastard)
+		#
+		# Installation of ICU is optional. If you don't have ICU
+		# files, it's possible that your Qt installation doesn't
+		# need them. That's very good as ICU files weight about 30
+		# Megabytes and Doomseeker makes no use of them.
+		execute_process(COMMAND ${QMAKE_EXEC} -query QT_INSTALL_LIBEXECS
+			OUTPUT_VARIABLE QT_LIBEXECS_DIR
+			OUTPUT_STRIP_TRAILING_WHITESPACE)
+		install(FILES
+			${QT_LIBEXECS_DIR}/icuin53.dll
+			${QT_LIBEXECS_DIR}/icuuc53.dll
+			${QT_LIBEXECS_DIR}/icudt53.dll
+			DESTINATION . COMPONENT doomseeker OPTIONAL)
+	endif()
 	# Install .ico file. No idea what purpose would this serve but some
 	# programs come with their icons in the .ico file so why not.
 	install(FILES ${CMAKE_SOURCE_DIR}/media/icon_windows.ico DESTINATION .
 		COMPONENT doomseeker
 		RENAME doomseeker.ico
 	)
-	# Install runtime libraries.
-	if (MSVC90 OR MSVC12)
+	# Install the legacy compiler runtime libraries. Qt 6 uses its deployment tool.
+	if(NOT Qt_PACKAGE STREQUAL "Qt6" AND (MSVC90 OR MSVC12))
 		# Install redist and manifest for the program.
 		include("${CMAKE_SOURCE_DIR}/cmake/Modules/FindRequiredSystemLibraries.cmake")
 		install_programs(. ${REQUIRED_SYSTEM_LIBRARIES})
-	elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID STREQUAL "Clang")
+	elseif(NOT Qt_PACKAGE STREQUAL "Qt6" AND
+		(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID STREQUAL "Clang"))
 		# MinGW-w64 release signature: i686-8.1.0-release-posix-dwarf-rt_v6-rev0
 		#
 		# Get MinGW-w64 path from CMAKE_LINKER variable because this path
@@ -399,7 +406,9 @@ if(USE_CPACK)
 	file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/CPackComponent.version" "doomseeker ${VERSION_STRING}\n")
 endif()
 
-if(DOOMSEEKER_WITH_AUTOUPDATES AND DOOMSEEKER_ALLOW_PROJECT_SERVICE_NETWORK_ACCESS)
+# These targets produce legacy Qt 5 update kits, not standalone release ZIPs.
+if(Qt_PACKAGE STREQUAL "Qt5" AND DOOMSEEKER_WITH_AUTOUPDATES
+	AND DOOMSEEKER_ALLOW_PROJECT_SERVICE_NETWORK_ACCESS)
 	find_program(PYTHON_EXEC python3)
 	if(NOT AUTOUPDATE_PACKAGE_DIRECTORY)
 		set(AUTOUPDATE_PACKAGE_DIRECTORY ${CMAKE_BUILD_DIR})

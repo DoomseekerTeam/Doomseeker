@@ -154,6 +154,13 @@ bool Localization::loadTranslation(const QString &localeName)
 
 void Localization::installQtTranslations(const QString &localeName, QStringList searchPaths)
 {
+	#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+	// windeployqt merges the Qt module catalogs into one file per language.
+	// Look for that file only in the bundled paths, not in the Qt SDK.
+	if (installTranslation("qt_" + localeName, searchPaths))
+		return;
+	#endif
+
 	// First let's try to load translation that is bundled with program.
 	// This behavior is valid for Windows.
 	//

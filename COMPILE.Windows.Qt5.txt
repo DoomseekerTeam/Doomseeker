@@ -1,0 +1,100 @@
+================================================================================
+Compiling Doomseeker on Windows with Qt 5.7.1 (legacy)
+================================================================================
+Qt 6 is the standard Windows build; see COMPILE.Windows.txt. Doomseeker can also
+be built on Qt 5.7.1 x86, which allows to run Doomseeker on Windows XP.
+
+This document covers only the differences for that build.
+
+================================================================================
+1. Compiler.
+
+For the Qt 5.7.1 x86 build, use:
+
+  MinGW-w64 release-posix-dwarf-rt_v6-rev0
+
+This guide uses MinGW-w64 version 8.1.0. Use the x86 build with "posix" threads
+and "dwarf" exceptions. These requirements are imposed by the precompiled Qt5
+libraries. Newer compilers may not preserve Windows XP compatibility.
+
+First step is to get MinGW-w64
+
+  https://sourceforge.net/projects/mingw-w64/files/Toolchains%20targetting%20Win32/Personal%20Builds/mingw-builds/8.1.0/threads-posix/dwarf/
+
+================================================================================
+2. Qt.
+
+Qt 5.7.1 is the final Qt version that still runs on Windows XP.
+
+Using older Qt5 versions is discouraged as they had localization bugs and
+they linked against ICU (about 30MB of additional DLL dependency).
+
+Get Qt 5.7.1 for MinGW-w64 from Qt's official home page and install it.
+
+  https://download.qt.io/new_archive/qt/5.7/5.7.1/qt-opensource-windows-x86-mingw530-5.7.1.exe
+
+2.1. Extra Qt translation files.
+
+If your Qt installation happens to not come with certain translation files,
+you can fetch them from here:
+
+  https://doomseeker.drdteam.org/files/translations/
+
+Qt translation sets are in "qt_*.zip" files. Download whatever you are
+missing and then unpack it directly, with no subdirectories, to:
+
+  X:\QT_BASE\5.7\mingw53_32\translations\
+
+================================================================================
+3. OpenSSL
+
+Link:
+https://doomseeker.drdteam.org/files/dependencies/openssl-1.0.2j.7z
+
+Doomseeker will work without OpenSSL, but it won't be able to access HTTPS sites.
+Many of the features contact HTTPS sites, therefore lack of OpenSSL will be
+crippling and may result in additional error popups.
+
+================================================================================
+4. CMake.
+
+Follow the Command Prompt (cmd.exe) build instructions in COMPILE.Windows.txt
+with the following changes:
+
+- Put the Qt 5.7.1 x86 build's MinGW-w64 bin directory on PATH instead of the
+  Qt 6 build's compiler. Use a separate build directory, such as 'build-qt5'.
+- Replace the 'Qt_PACKAGE' and 'CMAKE_PREFIX_PATH' options with these lines,
+  adjusting the path to match your Qt installation directory:
+
+    -DQt_PACKAGE=Qt5 ^
+    -DQt5_DIR="X:/QT_BASE/5.7/mingw53_32/lib/cmake/Qt5" ^
+
+- For install, add these lines before '-DCMAKE_BUILD_TYPE' and point both
+  settings to the matching OpenSSL DLL files:
+
+    -DOPENSSL_LIBEAY32_DLL="X:/OpenSSL/libeay32.dll" ^
+    -DOPENSSL_SSLEAY32_DLL="X:/OpenSSL/ssleay32.dll" ^
+
+================================================================================
+5. Runtime dependencies and packaging.
+
+The Qt 5 install rules copy the Qt libraries and plugins directly instead of
+running windeployqt. Debug builds will need Qt libraries with the 'd' suffix.
+
+For a standalone ZIP, follow the packaging instructions in COMPILE.Windows.txt
+using your Qt 5 build directory, a fresh staging directory, and a different ZIP
+filename.
+
+The 'package_beta' and 'package_stable' targets produce legacy Qt 5 update kits,
+not standalone release ZIPs. To build those kits, use
+-DDOOMSEEKER_WITH_AUTOUPDATES=ON, leave project-service access
+enabled, and make Python 3 available to CMake.
+
+================================================================================
+Copyright (C) 2012, 2026 The Doomseeker Team
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+================================================================================

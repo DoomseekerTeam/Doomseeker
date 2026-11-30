@@ -1,0 +1,66 @@
+#------------------------------------------------------------------------------
+# DeployWindowsQt6.cmake.in
+#------------------------------------------------------------------------------
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
+# 02110-1301  USA
+#------------------------------------------------------------------------------
+# Copyright (C) 2026 "Zalewa" <zalewapl@gmail.com>
+#------------------------------------------------------------------------------
+
+function(doomseeker_deploy_windows_qt6)
+	# Install prefixes given on the command line may be relative.
+	get_filename_component(QT_DEPLOY_PREFIX "${QT_DEPLOY_PREFIX}" ABSOLUTE)
+	set(QT_DEPLOY_BIN_DIR ".")
+	set(QT_DEPLOY_PLUGINS_DIR "plugins")
+	set(QT_DEPLOY_TRANSLATIONS_DIR "translations")
+
+	# Only scan targets that were staged. A component install may omit some
+	# binaries, and unrelated DLLs in the staging tree are not deployment inputs.
+	set(wadseeker "$<TARGET_FILE_NAME:Wadseeker::wadseeker>")
+	if(EXISTS "${QT_DEPLOY_PREFIX}/${wadseeker}")
+		list(APPEND additional_binaries ADDITIONAL_LIBRARIES "${wadseeker}")
+	endif()
+	set(engine_files "@engine_files@")
+	foreach(engine_file IN LISTS engine_files)
+		if(EXISTS "${QT_DEPLOY_PREFIX}/${engine_file}")
+			list(APPEND engines "${engine_file}")
+		endif()
+	endforeach()
+	if(engines)
+		list(APPEND additional_binaries ADDITIONAL_MODULES ${engines})
+	endif()
+
+	# Prefer the configured MinGW compiler and Qt kit to unrelated tools on PATH.
+	set(saved_path "$ENV{PATH}")
+	set(ENV{PATH} "@compiler_bin_dir@;$<TARGET_FILE_DIR:Qt6::windeployqt>;${saved_path}")
+
+	# The exclusion arguments are set to produce a leaner distribution package.
+	qt6_deploy_runtime_dependencies(
+		EXECUTABLE "${QT_DEPLOY_PREFIX}/$<TARGET_FILE_NAME:doomseeker>"
+		${additional_binaries}
+		DEPLOY_TOOL_OPTIONS
+			# Match the languages in Doomseeker's translations.def.
+			--translations ca,es,pl
+			# Doomseeker doesn't need the system shader compiler DLLs.
+			--no-system-d3d-compiler
+			--no-system-dxc-compiler
+			# Doomseeker doesn't use OpenGL, so it doesn't need the fallback.
+			--no-opengl-sw
+			# QSoundEffect plays WAV notifications without FFmpeg.
+			--exclude-plugins ffmpegmediaplugin
+	)
+	set(ENV{PATH} "${saved_path}")
+endfunction()
+doomseeker_deploy_windows_qt6()

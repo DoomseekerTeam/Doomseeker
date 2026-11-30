@@ -1,156 +1,74 @@
 ================================================================================
-Compiling Doomseeker in MinGW-w64 8.1.0 with Qt 5.7.1
-Written by Zalewa, September 2015, Updated February 2019
+Compiling Doomseeker on Windows (Qt 6.11)
+Written by Zalewa, November 2026.
 ================================================================================
 1. Quick introduction.
 
-This guide describes how I compile Doomseeker on Windows.
-This is a solution that I find efficient enough.
-
+This guide describes how I compile Doomseeker on Windows. You could achieve
+equal success using a different process, but this method works for me.
 Compiling other people's programs on Windows is usually a difficult and
 frustrating task. If you follow this guide you should be able to compile
 binaries for Doomseeker, Wadseeker and all plugins by yourself.
-================================================================================
-2. Compiler.
 
-On Windows only one compiler is officially supported:
+Doomseeker is currently in a transition period (as of November 2026) where Qt 6
+is to become the standard for Windows build. Qt 6.11 is the baseline, and newer
+Qt 6.x versions should also work.
 
-  MinGW-w64 release-posix-dwarf-rt_v6-rev0
-
-This guide uses MinGW-w64 version 8.1.0, but if a new one is already available
-then it should be compatible as long as you stick to "posix" threads and "dwarf"
-exceptions. These requirements are imposed by the precompiled Qt5 libraries.
-
-First step is to get MinGW-w64
-
-  https://sourceforge.net/projects/mingw-w64/files/Toolchains%20targetting%20Win32/Personal%20Builds/mingw-builds/8.1.0/threads-posix/dwarf/
-
+It is also possible to build against Qt 5.7.1 if you need Windows XP support;
+see COMPILE.Windows.Qt5.txt for the legacy build.
 
 ================================================================================
-3. Qt.
+2. Compiler and Qt.
 
-While newer versions of Qt were already available when this instruction was
-written, Qt 5.7.1 is the final Qt version that still runs on Windows XP.
-This is the version that we will be using for this guide.
-
-Using older Qt5 versions is discouraged as they had localization bugs and
-they linked against ICU (about 30MB of additional DLL dependency).
-
-Get Qt 5.7.1 for MinGW-w64 from Qt's official home page and install it.
-
-  https://download.qt.io/new_archive/qt/5.7/5.7.1/qt-opensource-windows-x86-mingw530-5.7.1.exe
+Install the Qt 6.11 MinGW 64-bit kit (including Qt Multimedia and Qt's
+translation tools) and the matching MinGW compiler supplied with it. This
+recipe was tested with Qt 6.11.3 and MinGW GCC 13.1.0.
 
 ================================================================================
-3.1. Extra Qt translation files.
-
-If your Qt installation happens to not come with certain translation files,
-you can fetch them from here:
-
-  https://doomseeker.drdteam.org/files/translations/
-
-Qt translation sets are in "qt_*.zip" files. Download whatever you are
-missing and then unpack it directly, with no subdirectories, to:
-
-  X:\QT_BASE\5.7\mingw53_32\translations\
-
-================================================================================
-4. OpenSSL
-
-Link:
-https://doomseeker.drdteam.org/files/dependencies/openssl-1.0.2j.7z
-
-Doomseeker will work without OpenSSL, but it won't be able to access HTTPS sites.
-Many of the features contact HTTPS sites, therefore lack of OpenSSL will be
-crippling and may result in additional error popups.
-
-================================================================================
-5. CMake.
+3. CMake.
 
 https://www.cmake.org/
 
-CMake is a quite useful tool that helps with creation of project files and
+CMake is a useful tool that helps with creation of project files and
 makefiles for various different compilers and Operating Systems. It allows
 programmers to avoid uploading all that mess that IDEs create when they
 spawn a new project. Also, it helps with keeping track of all the dependencies
 that the program needs in order to compile.
 
-CMake version 3.14.0-rc1 was used when writing this doc.
-
 Get CMake now.
 
-Launch CMake GUI.
+Use Windows CMake and make sure cmake.exe is on PATH. Run all commands in this
+guide in Command Prompt (cmd.exe), not PowerShell, from the parent directory of
+'Doomseeker' source directory. If the source directory has a different name, use
+that name after '-S'. Adjust the two Qt installation paths to match your setup.
+Adjust --parallel to the amount of CPU cores you wish to use for building:
 
-The first thing you need to set is "Where to build the binaries". This
-should be located somewhere outside the repository. For example:
+  set "PATH=C:\Qt\Tools\mingw1310_64\bin;%PATH%"
+  cmake -S Doomseeker -B build-qt6 -G "MinGW Makefiles" ^
+    -DQt_PACKAGE=Qt6 ^
+    -DCMAKE_PREFIX_PATH="C:/Qt/6.11.3/mingw_64" ^
+    -DCMAKE_BUILD_TYPE=Release ^
+    -DBUILD_TESTING=OFF ^
+    -DDOOMSEEKER_WITH_AUTOUPDATES=OFF
+  cmake --build build-qt6 --parallel 16
 
-  D:\dev\Doomseeker\mingw64-release
-
-The second thing is "Where is the source code". Pick the top-most directory
-that contains the CMakeLists.txt file. In case of Doomseeker this is the root
-directory of the repository. For example:
-
-  D:\dev\Doomseeker\repo
-
-Now press "Configure" button.
-
-CMake should prompt about the type of compiler you want to use.
-Pick "MinGW Makefiles" and "Use default native compilers".
-
-Now press "Finish". If you did everything right up to this point then
-CMake should find the GNU compiler, then an error pop-up will appear.
-This error is nothing to worry about. We just need to manually provide
-some options before continuing.
-
-Find "Grouped" and "Advanced" checkboxes in CMake GUI and check them both. The
-list should now change and you should see following items:
-- Ungrouped Entries
-- CMAKE
-- CPACK
-
-In "Ungrouped Entries" find "Qt5_DIR" option and point it to the sub-directory
-in your Qt installation directory:
-
-  X:\QT_BASE\5.7\mingw53_32\lib\cmake\Qt5
-
-Also, in "CMAKE" group, set "CMAKE_BUILD_TYPE" option to "Release".
-Should you wish to create a debug build instead, set the option to "Debug".
-
-When you finish setting everything press "Configure" button again so that all
-red options should turn to normal background color. If there are more red
-options, then press "Configure" once more. When everything is in normal
-background color, press "Generate" button. This should create the makefiles
-in the target directory.
-
-It is now possible to compile from command line by using cmake:
-
-  cd mingw64-release
-  cmake --build . -- -j<processes>
-
-Specify number of concurrent compilation processes instead of <processes>
+Should you wish to create a debug build instead, set CMAKE_BUILD_TYPE to
+"Debug" and use a separate build directory, such as 'build-qt6-debug'.
 
 ================================================================================
-6. Tweaks.
+4. Tweaks.
 
-6.1. Enabling INSTALL target.
-
-Open OPENSSL branch and point both settings there to appropriate DLL files.
-The setting names tell you which file you need for which setting.
-
-Remember to change CMAKE_INSTALL_PREFIX path to something less stupid than
-"C:\Program Files (x86)\Doomseeker". Be aware that the installed files are
-dumped directly to this directory.
-
-6.2. IP2C
+4.1. IP2C
 
 Procedures to spawn the optional IpToCountry.dat file are the same as
 for any other platform. Refer to the corresponding section in COMPILE.txt.
 A Python3 installation is required to spawn the database.
 
-6.3. Automatic application updates.
+4.2. Automatic application updates.
 
-Automatic application updates are enabled by default on Windows. To build
-without this feature, pass -DDOOMSEEKER_WITH_AUTOUPDATES=OFF when configuring
-from the command line.
+Automatic application updates are currently not supported in Windows Qt 6
+builds. CMake stops configuration if they are enabled. Pass
+-DDOOMSEEKER_WITH_AUTOUPDATES=OFF as shown in the configure command above.
 
 Disabling this option removes automatic updates from the interface and skips
 building the standalone updater program. In-app updater code will still be
@@ -164,26 +82,50 @@ application updates.
 DOOMSEEKER_ALLOW_PROJECT_SERVICE_NETWORK_ACCESS=OFF establishes a broader
 restriction on network access to Doomseeker's project services and also
 disables the autoupdater code.
-================================================================================
-7. Runtime dependencies.
 
-The compiled executable may not run if it won't see the necessary DLLs from Qt,
-MinGW and OpenSSL. Moreover, there may be startup crashes if it finds DLLs with
+================================================================================
+5. Runtime dependencies.
+
+The compiled executable may not run if it won't see the necessary DLLs from Qt
+and MinGW. Moreover, there may be startup crashes if it finds DLLs with
 same names but incompatible interfaces somewhere else in the system. Build
-scripts can package proper DLLs for you if you use the install target.
+scripts can package proper DLLs for you if you use the install step.
 
-Point CMAKE_INSTALL_PREFIX to an empty directory, such as:
+The install step uses Qt's CMake deployment tools to stage Qt DLLs, Qt plugins,
+translations, and compiler runtimes alongside Doomseeker, Wadseeker, and the
+installed engine plugins. Doomseeker runs from the package root, with Qt
+plugins under 'plugins/' and Doomseeker engine plugins under 'engines/'.
 
-  D:\dev\doomseeker\install
+5.1. Install.
 
-Then run the 'install' target from your build directory:
+Install to an empty directory, such as:
 
-  cmake --build . --target install
+  cmake --install build-qt6 --prefix "D:/dev/doomseeker/install"
 
-Debug builds will need Qt libraries with the 'd' suffix.
+Be aware that the installed files are dumped directly to this directory.
+
+5.2. Standalone release ZIP.
+
+Run the following commands from the parent directory of 'Doomseeker'.
+Use a fresh staging directory to avoid including files left over by previous
+installs. The following commands assume that 'stage-qt6' does not exist yet:
+
+  cmake --install build-qt6 --prefix stage-qt6 --strip ^
+    && cmake -E chdir stage-qt6 cmake -E rm -rf include lib ^
+    && cmake -E chdir stage-qt6 cmake -E tar cf ../doomseeker-windows-qt6-x64.zip --format=zip .
+
+The 'include' and 'lib' directories in the staging tree contain Wadseeker
+headers and import libraries, which are not needed in the standalone ZIP.
+Extract the ZIP to a new directory and run Doomseeker with Qt and MinGW off
+PATH to check that the package is self-contained.
+
+This ZIP is not an auto-update kit. The 'package_beta' and 'package_stable'
+targets and the underlying update packager are currently working only with the
+legacy Qt 5 packages and have not been updated for Qt 6, yet; do not use them
+for Qt 6 builds.
 
 ================================================================================
-Copyright (C) 2012 The Doomseeker Team
+Copyright (C) 2012, 2026 The Doomseeker Team
 
 Copying and distribution of this file, with or without modification,
 are permitted in any medium without royalty provided the copyright

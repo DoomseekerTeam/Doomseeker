@@ -142,6 +142,11 @@ option(DOOMSEEKER_WITH_IP2C_AUTOUPDATES "Enable automatic IP2C database updates"
 
 if(WIN32)
 	option(DOOMSEEKER_WITH_AUTOUPDATES "Enable automatic application updates" ON)
+	if(Qt_PACKAGE STREQUAL "Qt6" AND DOOMSEEKER_WITH_AUTOUPDATES)
+		message(FATAL_ERROR
+			"Automatic application updates are not supported for Windows Qt 6 builds. "
+			"Configure with -DDOOMSEEKER_WITH_AUTOUPDATES=OFF.")
+	endif()
 else()
 	# Automatic application updates are supported only on Windows. Ignore
 	# command-line overrides and do not expose the option on other platforms.
@@ -157,6 +162,10 @@ add_subdirectory(tools/updaterevision)
 
 add_subdirectory(src/core)
 add_subdirectory(src/plugins)
+
+if(WIN32 AND CMAKE_HOST_WIN32 AND Qt_PACKAGE STREQUAL "Qt6")
+	include(cmake/Modules/InstallWindowsQt6.cmake)
+endif()
 
 if(BUILD_TESTING)
 	add_subdirectory(tests)
