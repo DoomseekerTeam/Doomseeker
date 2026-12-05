@@ -42,12 +42,22 @@ const QString Wadseeker::defaultSites[] =
 {
 	QString("https://doom.dogsoft.net/getwad.php?search=%WADNAME%"),
 	QString("https://static.allfearthesentinel.com/wads/"),
-	// 2022-11-06 - doomshack.org re-added after contacting doomkid on
-	// Doomworld via PM
-	QString("https://doomshack.org/wadlist.php"),
-	QString("https://wads.firestick.games/"), // approved by DrinkyBird on 2022-11-07
+
+	// previously: https://wads.firestick.games/
+	// approved by DrinkyBird on 2022-11-07
+	// domain changed, change requested by Necrodoom on 2026-11-25
+	// https://zandronum.com/tracker/view.php?id=4637
+	QString("https://wads.drinkybird.net/"),
+
 	QString("https://euroboros.net/zandronum/wads/"), // approved by Iko on 2022-11-07
 	QString("https://static.audrealms.org/wads/"), // approved by DoomJoshuaBoy on 2023-05-01
+
+	// Pizzadoom requested by Necrodoom on 2026-08-11 on behalf
+	// of @heavymeteor_, Pizzadoom's administrator.
+	// https://zandronum.com/tracker/view.php?id=4625
+	QString("https://wads.pizza-doom.it/"),
+	QString("https://wads-uk.pizza-doom.it/"),
+
 	QString("") // empty url is treated here like an '\0' in a string
 };
 

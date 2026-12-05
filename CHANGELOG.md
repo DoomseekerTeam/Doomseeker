@@ -9,9 +9,15 @@ and this project does not adhere to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [unreleased]
+### Added
+- Wadseeker: Pizzadoom's WAD sites https://wads.pizza-doom.it/ and
+  https://wads-uk.pizza-doom.it/ (#4625)
+
 ### Changed
 - First launch no longer shows a welcome message or automatically opens the
 configuration dialog.
+- Wadseeker: WAD site https://wads.firestick.games is now
+  https://wads.drinkybird.net (#4637)
 
 ### Fixed
 - Negative team scores in game information are displayed correctly instead of
@@ -41,6 +47,10 @@ unrecognized `+shufflemaplist` and `+sv_website`.
 - Wadseeker: would fail to install files from archives if system temporary
 directory was on a different filesystem than the destination.
 - Wadseeker: send the `Wadseeker/<version>` User-Agent on `/idgames` API searches.
+
+### Removed
+- Wadseeker: Removed WAD site https://doomshack.org/wadlist.php because it
+  resolves to Web archive now and `wadlist.php` doesn't respond.
 
 ## [1.5.3]
 ### Fixed
