@@ -20,7 +20,7 @@
 #------------------------------------------------------------------------------
 
 set(PLUGIN_NAME odamex)
-set(PLUGIN_VERSION 51)
+set(PLUGIN_VERSION 52)
 include(../PluginHeader.cmake)
 
 set(ODAMEX_FILES

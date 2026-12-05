@@ -238,7 +238,7 @@ Server::Response OdamexServer::readRequest(const QByteArray &data)
 	// displayed value is `1`, but the time-remaining bytes are absent. Using the
 	// displayed value to decide what to read would consume bytes belonging to the
 	// next section and misread the rest of the reply.
-	if (protocolVersion < 6 || std::round(replyTimeLimit) != 0.0f)
+	if (protocolVersion < 6 || replyTimeLimit >= 0.5f)
 	{
 		REQUIRE_BYTES(2);
 		setTimeLeft(in.readQUInt16());
