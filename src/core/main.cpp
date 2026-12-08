@@ -66,6 +66,7 @@
 #include "updater/updateinstaller.h"
 #include "versiondump.h"
 #include "wadseeker/wadseeker.h"
+#include "windowshostcapabilities.h"
 
 #ifdef Q_OS_OPENBSD
 #include <unistd.h>
@@ -139,6 +140,38 @@ int Main::connectToServerByURL()
 	return 0;
 }
 
+#ifdef Q_OS_WIN32
+static void logWindowsHostCapabilities(const WindowsHostCapabilities &capabilities)
+{
+	using Support = WindowsHostCapabilities::Support;
+	switch (capabilities.windows10Version1809OrLater)
+	{
+	case Support::Supported:
+		gLog << Main::tr("This computer is running Windows 10 version 1809 or later.");
+		break;
+	case Support::Unsupported:
+		gLog << Main::tr("This computer is running a version of Windows older than Windows 10 version 1809.");
+		break;
+	case Support::Unknown:
+		gLog << Main::tr("Could not determine whether this computer is running Windows 10 version 1809 or later.");
+		break;
+	}
+
+	switch (capabilities.x64Execution)
+	{
+	case Support::Supported:
+		gLog << Main::tr("This computer can run x64 programs.");
+		break;
+	case Support::Unsupported:
+		gLog << Main::tr("This computer cannot run x64 programs.");
+		break;
+	case Support::Unknown:
+		gLog << Main::tr("Could not determine whether this computer can run x64 programs.");
+		break;
+	}
+}
+#endif
+
 // This method is an exception to sorting everything in alphabetical order
 // because it's... the main method.
 int Main::run()
@@ -181,6 +214,9 @@ int Main::run()
 	}
 
 	initLocalizationsDefinitions();
+#ifdef Q_OS_WIN32
+	logWindowsHostCapabilities(WindowsHostCapabilities::detect());
+#endif
 	initIP2C();
 	initPasswordsConfig();
 	initPluginConfig();

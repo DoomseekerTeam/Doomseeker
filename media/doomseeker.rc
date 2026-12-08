@@ -52,3 +52,8 @@ FILETYPE VFT_APP
 }
 
 IDI_ICON1 ICON DISCARDABLE "icon_windows.ico"
+
+#ifdef DOOMSEEKER_EMBED_COMPATIBILITY_MANIFEST
+#include <winuser.h>
+1 RT_MANIFEST "doomseeker.manifest"
+#endif

@@ -179,7 +179,18 @@ add_executable(doomseeker
 )
 
 if(WIN32)
-	target_sources(doomseeker PRIVATE "${Doomseeker_SOURCE_DIR}/media/doomseeker.rc")
+	set(application_resource "${Doomseeker_SOURCE_DIR}/media/doomseeker.rc")
+	set(application_manifest "${Doomseeker_SOURCE_DIR}/media/doomseeker.manifest")
+	target_sources(doomseeker PRIVATE "${application_resource}")
+	if(MSVC)
+		# Merge the compatibility entries with the linker-generated manifest.
+		target_sources(doomseeker PRIVATE "${application_manifest}")
+	else()
+		set_source_files_properties("${application_resource}" PROPERTIES
+			COMPILE_DEFINITIONS DOOMSEEKER_EMBED_COMPATIBILITY_MANIFEST
+			OBJECT_DEPENDS "${application_manifest}")
+		target_include_directories(doomseeker PRIVATE "${Doomseeker_SOURCE_DIR}/media")
+	endif()
 endif()
 
 # Application-wide build settings, shared transitively with core consumers.

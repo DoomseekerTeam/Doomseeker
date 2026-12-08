@@ -307,6 +307,7 @@ set(HEADER_FILES
 	utf8splitter.h
 	version.h
 	versiondump.h
+	windowshostcapabilities.h
 )
 set(SOURCE_FILES
 	application.cpp
@@ -542,4 +543,5 @@ set(SOURCE_FILES
 	utf8splitter.cpp
 	version.cpp
 	versiondump.cpp
+	windowshostcapabilities.cpp
 )
