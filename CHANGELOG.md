@@ -48,6 +48,8 @@ unrecognized `+shufflemaplist` and `+sv_website`.
 `SQF_DATA_MD5SUM` fields from server response packet if they exist so they
 aren't mistaken for subsequent fields. Doomseeker doesn't use this data, but the
 servers are allowed to send it and Doomseeker should expect and handle that.
+- Q-Zandronum: skip `SQF_TESTING_SERVER` in server replies without treating
+servers as testing builds.
 - Wadseeker: would fail to install files from archives if system temporary
 directory was on a different filesystem than the destination.
 - Wadseeker: send the `Wadseeker/<version>` User-Agent on `/idgames` API searches.

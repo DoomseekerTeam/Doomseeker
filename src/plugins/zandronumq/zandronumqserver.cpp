@@ -545,6 +545,17 @@ Server::Response ZandronumqServer::readRequest(const QByteArray &data)
 		}
 	}
 
+	// Doomseeker always treats Q-Zandronum servers as non-testing, even if
+	// they report otherwise. Discard the testing byte and archive name to
+	// keep the stream aligned for the following fields.
+	if ((flags & SQF_TESTING_SERVER) == SQF_TESTING_SERVER)
+	{
+		RETURN_BAD_IF_NOT_ENOUGH_DATA(2);
+		in.readQUInt8();
+		if (!in.readRawUntilByte('\0').endsWith('\0'))
+			return RESPONSE_BAD;
+	}
+
 	// LAN broadcasts can include the deprecated data file checksum.
 	if ((flags & SQF_DATA_MD5SUM) == SQF_DATA_MD5SUM)
 	{

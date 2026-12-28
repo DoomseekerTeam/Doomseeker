@@ -21,7 +21,7 @@
 #------------------------------------------------------------------------------
 
 set(PLUGIN_NAME zandronumq)
-set(PLUGIN_VERSION 24)
+set(PLUGIN_VERSION 25)
 include(../PluginHeader.cmake)
 
 set(ZANDRONUMQ_FILES
