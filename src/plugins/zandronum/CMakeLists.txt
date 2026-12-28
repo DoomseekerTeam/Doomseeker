@@ -20,7 +20,7 @@
 #------------------------------------------------------------------------------
 
 set(PLUGIN_NAME zandronum)
-set(PLUGIN_VERSION 68)
+set(PLUGIN_VERSION 69)
 include(../PluginHeader.cmake)
 
 set(ZANDRONUM_FILES

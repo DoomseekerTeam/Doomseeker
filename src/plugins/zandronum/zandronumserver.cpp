@@ -408,6 +408,7 @@ Server::Response ZandronumServer::readAccumulatedSegments()
 	const QByteArray &packet = this->currentChallenge.segments.data();
 	QDataStream stream(packet);
 	stream.setByteOrder(QDataStream::LittleEndian);
+	stream.setFloatingPointPrecision(QDataStream::SinglePrecision); // SQF_TEAMDAMAGE is a 32-bit float.
 	DataStreamOperatorWrapper in(&stream);
 
 	// Drop the "response timestamp" field.

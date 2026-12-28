@@ -180,6 +180,7 @@ Server::Response ZandronumqServer::readRequest(const QByteArray &data)
 
 	QDataStream inStream(&packetDecodedIo);
 	inStream.setByteOrder(QDataStream::LittleEndian);
+	inStream.setFloatingPointPrecision(QDataStream::SinglePrecision); // SQF_TEAMDAMAGE is a 32-bit float.
 
 	DataStreamOperatorWrapper in(&inStream);
 

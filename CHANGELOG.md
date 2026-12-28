@@ -50,6 +50,8 @@ aren't mistaken for subsequent fields. Doomseeker doesn't use this data, but the
 servers are allowed to send it and Doomseeker should expect and handle that.
 - Q-Zandronum: skip `SQF_TESTING_SERVER` in server replies without treating
 servers as testing builds.
+- Q-Zandronum, Zandronum: read `SQF_TEAMDAMAGE` as a 4-byte float instead of
+8 bytes so that team scores and player data are read from the correct positions.
 - Wadseeker: would fail to install files from archives if system temporary
 directory was on a different filesystem than the destination.
 - Wadseeker: send the `Wadseeker/<version>` User-Agent on `/idgames` API searches.
