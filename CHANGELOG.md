@@ -44,10 +44,10 @@ refreshes or used to add bogus entries to the master-server list.
 - Odamex: use the correct hosting arguments for random map rotation and WAD
 download URLs (`+sv_shufflemaplist` and `+sv_downloadsites`), instead of
 unrecognized `+shufflemaplist` and `+sv_website`.
-- Zandronum: properly consume and discard unused `SQF_DMFLAGS` and
-`SQF_DATA_MD5SUM` fields from server response packet if they exist. Doomseeker
-doesn't use this data, but the servers are allowed to send it and Doomseeker
-should handle that.
+- Q-Zandronum, Zandronum: properly consume and discard unused `SQF_DMFLAGS` and
+`SQF_DATA_MD5SUM` fields from server response packet if they exist so they
+aren't mistaken for subsequent fields. Doomseeker doesn't use this data, but the
+servers are allowed to send it and Doomseeker should expect and handle that.
 - Wadseeker: would fail to install files from archives if system temporary
 directory was on a different filesystem than the destination.
 - Wadseeker: send the `Wadseeker/<version>` User-Agent on `/idgames` API searches.

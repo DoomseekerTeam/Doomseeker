@@ -378,6 +378,15 @@ Server::Response ZandronumqServer::readRequest(const QByteArray &data)
 		flags ^= SQF_BOTSKILL;
 	}
 
+	// Q-Zandronum can send the deprecated DMFlags in LAN broadcasts.
+	if ((flags & SQF_DMFLAGS) == SQF_DMFLAGS)
+	{
+		RETURN_BAD_IF_NOT_ENOUGH_DATA(12);
+		in.readQInt32();
+		in.readQInt32();
+		in.readQInt32();
+	}
+
 	if ((flags & SQF_LIMITS) == SQF_LIMITS)
 	{
 		flags ^= SQF_LIMITS;
@@ -534,6 +543,13 @@ Server::Response ZandronumqServer::readRequest(const QByteArray &data)
 				scoresMutable()[i] = teamInfo[i].score();
 			}
 		}
+	}
+
+	// LAN broadcasts can include the deprecated data file checksum.
+	if ((flags & SQF_DATA_MD5SUM) == SQF_DATA_MD5SUM)
+	{
+		RETURN_BAD_IF_NOT_ENOUGH_DATA(1);
+		in.readRawUntilByte('\0');
 	}
 
 	setDmFlags(QList<DMFlagsSection>()); // Basically, clear.
