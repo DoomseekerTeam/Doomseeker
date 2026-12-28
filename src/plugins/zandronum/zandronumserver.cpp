@@ -560,6 +560,17 @@ Server::Response ZandronumServer::readSqf1(QDataStream &stream)
 		botSkill = in.readQInt8();
 		flags ^= SQF_BOTSKILL;
 	}
+	/*
+	  We consume the deprecated DMFlags which are still sent by Zandronum 3.2.1
+	  in order to not mess up the subsequent parsing
+	 */
+	if ((flags & SQF_DMFLAGS) == SQF_DMFLAGS)
+	{
+		RETURN_BAD_IF_NOT_ENOUGH_DATA(12);
+		in.readQInt32();
+		in.readQInt32();
+		in.readQInt32();
+	}
 
 	if ((flags & SQF_LIMITS) == SQF_LIMITS)
 	{
@@ -718,6 +729,16 @@ Server::Response ZandronumServer::readSqf1(QDataStream &stream)
 		// '\0' is read if testingServer == false
 		RETURN_BAD_IF_NOT_ENOUGH_DATA(1);
 		testingArchive = in.readUtf8CString();
+	}
+	/*
+	  Another deprecated field: This is still sent in Zandronum 3.2.1
+	  in LAN broadcasts
+	*/
+	if ((flags & SQF_DATA_MD5SUM) == SQF_DATA_MD5SUM)
+	{
+		//Useless String
+		RETURN_BAD_IF_NOT_ENOUGH_DATA(1);
+		in.readRawUntilByte('\0');
 	}
 
 	if ((flags & SQF_ALL_DMFLAGS) == SQF_ALL_DMFLAGS)
